@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Four Laws of Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070a14;
+    --navy:#172A47;
+    --navy2:#0f1d33;
+    --panel:rgba(15,29,51,0.62);
+    --gold:#b88d2a;
+    --gold-bright:#e8c87a;
+    --cream:#f3ecdd;
+    --dim:#9fb0c8;
+    --cyan:#6fd6e0;
+    --rose:#e6917b;
+    --green:#8fd6a8;
+    --line:rgba(184,141,42,0.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 78% -10%, rgba(23,42,71,0.85), transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(184,141,42,0.10), transparent 55%),
+      var(--void);
+    color:var(--cream);
+    font-family:"Source Serif 4",Georgia,serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{display:flex;flex-direction:column;height:100vh;position:relative}
+
+  /* ---------- header / nav ---------- */
+  header{
+    padding:14px 26px 10px;
+    border-bottom:1px solid rgba(184,141,42,0.18);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    flex-wrap:wrap;
+    position:relative;z-index:6;
+    background:linear-gradient(180deg, rgba(7,10,20,0.85), rgba(7,10,20,0.0));
+  }
+  .brand{display:flex;flex-direction:column;gap:2px}
+  .brand h1{
+    font-family:"Playfair Display",serif;font-weight:700;
+    font-size:clamp(20px,2.4vw,30px);letter-spacing:0.5px;color:var(--cream);
+    line-height:1;
+  }
+  .brand .sub{font-size:12.5px;color:var(--dim);font-style:italic;letter-spacing:0.3px}
+  .brand .sub b{color:var(--gold-bright);font-style:normal;font-weight:600}
+
+  nav{display:flex;gap:6px}
+  nav button{
+    font-family:"Playfair Display",serif;
+    background:transparent;border:1px solid transparent;border-radius:10px;
+    color:var(--dim);padding:8px 14px 9px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px;
+    transition:all .25s ease;
+  }
+  nav button .num{font-size:20px;font-weight:700;line-height:1}
+  nav button .lbl{font-family:"Source Serif 4",serif;font-size:10.5px;letter-spacing:0.6px;text-transform:uppercase}
+  nav button:hover{color:var(--cream);border-color:rgba(184,141,42,0.3)}
+  nav button.active{
+    color:var(--gold-bright);
+    border-color:var(--gold);
+    background:rgba(184,141,42,0.10);
+    box-shadow:0 0 24px -8px rgba(184,141,42,0.6) inset;
+  }
+
+  /* ---------- stage ---------- */
+  #stage{flex:1;position:relative;overflow:hidden}
+  canvas#scene{position:absolute;inset:0;width:100%;height:100%}
+
+  /* law statement strip */
+  .statement{
+    position:absolute;left:50%;top:18px;transform:translateX(-50%);
+    text-align:center;max-width:min(860px,92vw);z-index:4;pointer-events:none;
+  }
+  .statement .lex{
+    font-family:"Playfair Display",serif;font-style:italic;font-size:13px;
+    letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;
+  }
+  .statement .body{
+    font-size:clamp(14px,1.55vw,18.5px);line-height:1.45;color:var(--cream);
+    text-shadow:0 2px 18px rgba(7,10,20,0.9);
+  }
+  .statement .body .eq sub, .meter sub{font-size:0.72em;}
+  .statement .body .eq{
+    font-family:"JetBrains Mono",monospace;color:var(--gold-bright);font-size:0.95em;
+    padding:0 2px;
+  }
+
+  /* control dock */
+  .dock{
+    position:absolute;left:22px;bottom:22px;z-index:5;
+    background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;min-width:248px;max-width:300px;
+    box-shadow:0 18px 50px -20px rgba(0,0,0,0.8);
+  }
+  .dock h3{
+    font-family:"Playfair Display",serif;font-size:15px;color:var(--gold-bright);
+    margin-bottom:2px;font-weight:500;
+  }
+  .dock .hint{font-size:12px;color:var(--dim);line-height:1.4;margin-bottom:12px;font-style:italic}
+  .ctrl{margin:10px 0}
+  .ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:5px;letter-spacing:0.3px}
+  .ctrl label .val{font-family:"JetBrains Mono",monospace;color:var(--gold-bright)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;background:rgba(184,141,42,0.3);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold-bright);cursor:pointer;box-shadow:0 0 10px rgba(232,200,122,0.8)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:50%;background:var(--gold-bright);cursor:pointer}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .btn{
+    flex:1;min-width:88px;font-family:"Source Serif 4",serif;font-size:13px;
+    background:rgba(184,141,42,0.14);border:1px solid var(--gold);color:var(--gold-bright);
+    padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .18s ease;letter-spacing:0.3px;
+  }
+  .btn:hover{background:var(--gold);color:var(--void)}
+  .btn.alt{background:rgba(111,214,224,0.10);border-color:var(--cyan);color:var(--cyan)}
+  .btn.alt:hover{background:var(--cyan);color:var(--void)}
+  .toggle{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--dim);cursor:pointer;margin-top:8px}
+  .toggle .sw{width:36px;height:19px;border-radius:12px;background:rgba(159,176,200,0.25);position:relative;transition:.2s;flex:none}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--dim);transition:.2s}
+  .toggle.on .sw{background:rgba(184,141,42,0.5)}
+  .toggle.on .sw::after{left:19px;background:var(--gold-bright)}
+
+  /* readout dock (right) */
+  .readout{
+    position:absolute;right:22px;bottom:22px;z-index:5;
+    background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;min-width:236px;
+    box-shadow:0 18px 50px -20px rgba(0,0,0,0.8);
+  }
+  .readout h3{font-family:"Playfair Display",serif;font-size:14px;color:var(--gold-bright);margin-bottom:10px;font-weight:500;letter-spacing:0.5px}
+  .meter{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--dim);padding:4px 0;border-bottom:1px dotted rgba(159,176,200,0.18)}
+  .meter:last-child{border-bottom:none}
+  .meter .v{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--cream)}
+  .meter .v.gold{color:var(--gold-bright)}
+  .meter .v.cyan{color:var(--cyan)}
+  .meter .v.rose{color:var(--rose)}
+  .meter .v.green{color:var(--green)}
+
+  /* ledger (law 4) */
+  .ledger{margin-top:6px}
+  .lrow{margin:9px 0}
+  .lrow .top{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px}
+  .lrow .top .lv{font-family:"JetBrains Mono",monospace;color:var(--cream)}
+  .track{height:9px;background:rgba(255,255,255,0.06);border-radius:6px;position:relative;overflow:hidden}
+  .track .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.22)}
+  .fill{position:absolute;top:0;bottom:0;left:50%;border-radius:6px;transition:width .12s linear,transform .12s linear}
+  .fill.bodyA{background:linear-gradient(90deg,var(--rose),rgba(230,145,123,0.5))}
+  .fill.field{background:linear-gradient(90deg,var(--cyan),rgba(111,214,224,0.5))}
+  .fill.bodyB{background:linear-gradient(90deg,var(--gold-bright),rgba(232,200,122,0.5))}
+  .lrow.total .track{background:rgba(143,214,168,0.10)}
+  .fill.totalf{background:linear-gradient(90deg,var(--green),rgba(143,214,168,0.5))}
+
+  /* intro */
+  #intro{
+    position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;gap:18px;
+    background:radial-gradient(900px 600px at 50% 40%, rgba(23,42,71,0.6), rgba(7,10,20,0.96));
+    transition:opacity .9s ease;padding:24px;
+  }
+  #intro .eyebrow{font-family:"Playfair Display",serif;font-style:italic;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-size:13px}
+  #intro h2{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(34px,6vw,72px);line-height:1.02;color:var(--cream)}
+  #intro h2 em{color:var(--gold-bright);font-style:italic}
+  #intro p{max-width:560px;color:var(--dim);font-size:clamp(15px,1.8vw,19px);line-height:1.6}
+  #intro .enter{
+    margin-top:10px;font-family:"Source Serif 4",serif;font-size:16px;letter-spacing:1px;
+    background:transparent;border:1px solid var(--gold);color:var(--gold-bright);
+    padding:13px 34px;border-radius:30px;cursor:pointer;transition:.25s;
+  }
+  #intro .enter:hover{background:var(--gold);color:var(--void);box-shadow:0 0 40px -8px rgba(184,141,42,0.8)}
+  .hide{opacity:0;pointer-events:none}
+
+  .corner{position:absolute;right:24px;top:74px;font-size:11px;color:var(--dim);font-style:italic;z-index:4;text-align:right;opacity:.7}
+
+  @media (max-width:760px){
+    .dock,.readout{position:static;margin:10px;min-width:auto;max-width:none}
+    #stage{overflow:auto}
+    .statement{position:static;transform:none;margin:14px auto 0}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>The Four Laws of Motion</h1>
+      <div class="sub">An interactive observatory &nbsp;&middot;&nbsp; three from Newton, a fourth for <b>the field</b></div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+
+  <div id="stage">
+    <canvas id="scene"></canvas>
+
+    <div class="statement" id="statement"></div>
+    <div class="corner" id="corner"></div>
+
+    <div class="dock" id="dock"></div>
+    <div class="readout" id="readout"></div>
+  </div>
+
+  <div id="intro">
+    <div class="eyebrow">Lex I &middot; Lex II &middot; Lex III &middot; Lex IV</div>
+    <h2>Persistence. Response.<br>Reciprocity. And the <em>Field</em>.</h2>
+    <p>Three laws describe bodies. A fourth describes the space between them, the medium that carries every force at a finite speed and holds momentum in flight. Move through all four, and watch the ledger of the universe stay perfectly balanced.</p>
+    <button class="enter" id="enterBtn">Enter the observatory</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   Canvas + global loop
+   ============================================================ */
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+let W=0, H=0, DPR=Math.min(window.devicePixelRatio||1, 2);
+
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = Math.floor(W*DPR);
+  canvas.height = Math.floor(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(current && current.onResize) current.onResize();
+}
+window.addEventListener('resize', resize);
+
+/* starfield (shared backdrop) */
+const stars = [];
+function seedStars(){
+  stars.length=0;
+  const n=170;
+  for(let i=0;i<n;i++){
+    stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+0.2,t:Math.random()*Math.PI*2,s:0.4+Math.random()*1.2});
+  }
+}
+seedStars();
+function drawStars(time){
+  for(const s of stars){
+    const tw = 0.45 + 0.55*Math.abs(Math.sin(time*0.0009*s.s + s.t));
+    ctx.beginPath();
+    ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(199,210,230,${0.12+0.38*tw})`;
+    ctx.fill();
+  }
+}
+
+/* ============================================================
+   Drawing helpers
+   ============================================================ */
+function arrow(x1,y1,x2,y2,color,width,head){
+  width=width||2.4; head=head||9;
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
+  if(len<0.5) return;
+  const a=Math.atan2(dy,dx);
+  ctx.save();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width; ctx.lineCap='round';
+  ctx.shadowColor=color; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-head*Math.cos(a-0.42), y2-head*Math.sin(a-0.42));
+  ctx.lineTo(x2-head*Math.cos(a+0.42), y2-head*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function glowOrb(x,y,r,color,glow){
+  ctx.save();
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*2.6);
+  g.addColorStop(0,glow||color);
+  g.addColorStop(0.35,color);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(x,y,r*2.6,0,Math.PI*2); ctx.fill();
+  ctx.shadowColor=color; ctx.shadowBlur=18;
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function label(x,y,text,color,size){
+  ctx.save();
+  ctx.font=`${size||12}px "JetBrains Mono", monospace`;
+  ctx.fillStyle=color; ctx.textAlign='center';
+  ctx.shadowColor='rgba(7,10,20,0.9)'; ctx.shadowBlur=6;
+  ctx.fillText(text,x,y);
+  ctx.restore();
+}
+
+/* ============================================================
+   Scene framework
+   ============================================================ */
+let current=null, prevTime=0, running=true;
+function frame(t){
+  const dt = Math.min((t-prevTime)/1000, 0.033) || 0;
+  prevTime=t;
+  ctx.clearRect(0,0,W,H);
+  drawStars(t);
+  if(current){ if(running) current.update(dt); current.draw(t); }
+  requestAnimationFrame(frame);
+}
+
+const dock=document.getElementById('dock');
+const readout=document.getElementById('readout');
+const statement=document.getElementById('statement');
+const corner=document.getElementById('corner');
+
+function setStatement(lex, html){
+  statement.innerHTML = `<div class="lex">${lex}</div><div class="body">${html}</div>`;
+}
+
+/* small helpers to build controls */
+function slider(id,labelText,min,max,val,step,unit){
+  return `<div class="ctrl">
+    <label>${labelText}<span class="val" id="${id}v">${val}${unit||''}</span></label>
+    <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">
+  </div>`;
+}
+function bind(id,fn,unit,fmt){
+  const el=document.getElementById(id), out=document.getElementById(id+'v');
+  el.addEventListener('input',()=>{
+    const x=parseFloat(el.value);
+    if(out) out.textContent=(fmt?fmt(x):x)+(unit||'');
+    fn(x);
+  });
+}
+
+/* ============================================================
+   LAW I  — Inertia
+   ============================================================ */
+const LawI = (function(){
+  let p,v,trail,aristotle,state;
+  function applyState(s){
+    state=s; trail=[];
+    if(s==='rest'){ p={x:W*0.40,y:H*0.55}; v={x:0,y:0}; }
+    else { p={x:W*0.20,y:H*0.55}; v={x:120,y:-34}; }
+    const rb=document.getElementById('i_rest'), mb=document.getElementById('i_motion');
+    if(rb&&mb){
+      const sel=(el,on)=>{el.style.background=on?'var(--gold)':'';el.style.color=on?'var(--void)':'';};
+      sel(rb,s==='rest'); sel(mb,s==='motion');
+    }
+  }
+  function init(){
+    aristotle=false;
+    setStatement('Lex I &middot; The Law of Inertia',
+      'A body remains in a state of rest or of uniform motion in a straight line, unless compelled to change that state by a net external force.');
+    corner.textContent='Net external force = 0';
+    dock.innerHTML=`<h3>Inertia</h3>
+      <div class="hint">A body keeps its state when no force acts. Choose its initial state, then apply an impulse to confirm that only a force can change it.</div>
+      <div class="ctrl"><label>Initial state</label>
+        <div class="btnrow">
+          <button class="btn" id="i_rest">At rest</button>
+          <button class="btn" id="i_motion">In motion</button>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn alt" id="i_push">Apply impulse</button>
+        <button class="btn alt" id="i_reset">Reset</button>
+      </div>
+      <div class="toggle" id="i_aris"><div class="sw"></div><div>Pre-Newtonian view (motion fades)</div></div>`;
+    readout.innerHTML=`<h3>State vector</h3>
+      <div class="meter"><span>speed |v|</span><span class="v gold" id="i_sp">0</span></div>
+      <div class="meter"><span>v<sub>x</sub></span><span class="v" id="i_vx">0</span></div>
+      <div class="meter"><span>v<sub>y</sub></span><span class="v" id="i_vy">0</span></div>
+      <div class="meter"><span>net force</span><span class="v cyan" id="i_f">0.0</span></div>`;
+    document.getElementById('i_rest').onclick=()=>applyState('rest');
+    document.getElementById('i_motion').onclick=()=>applyState('motion');
+    document.getElementById('i_push').onclick=()=>{
+      const a=Math.random()*Math.PI*2, m=90+Math.random()*70;
+      v.x+=Math.cos(a)*m; v.y+=Math.sin(a)*m;
+    };
+    document.getElementById('i_reset').onclick=()=>applyState(state);
+    const at=document.getElementById('i_aris');
+    at.onclick=()=>{aristotle=!aristotle;at.classList.toggle('on',aristotle);
+      document.getElementById('i_f').textContent=aristotle?'(drag)':'0.0';};
+    applyState('motion');
+  }
+  function update(dt){
+    if(aristotle){ v.x*=Math.pow(0.35,dt); v.y*=Math.pow(0.35,dt); }
+    p.x+=v.x*dt; p.y+=v.y*dt;
+    // wrap
+    if(p.x<-20)p.x=W+20; if(p.x>W+20)p.x=-20;
+    if(p.y<-20)p.y=H+20; if(p.y>H+20)p.y=-20;
+    trail.push({x:p.x,y:p.y}); if(trail.length>90)trail.shift();
+  }
+  function draw(){
+    // trail
+    ctx.save();
+    for(let i=1;i<trail.length;i++){
+      if(Math.hypot(trail[i].x-trail[i-1].x,trail[i].y-trail[i-1].y)>120)continue;
+      ctx.strokeStyle=`rgba(184,141,42,${i/trail.length*0.5})`;
+      ctx.lineWidth=2; ctx.beginPath();
+      ctx.moveTo(trail[i-1].x,trail[i-1].y); ctx.lineTo(trail[i].x,trail[i].y); ctx.stroke();
+    }
+    ctx.restore();
+    glowOrb(p.x,p.y,13,'#e6917b','#ffd9cc');
+    const sp=Math.hypot(v.x,v.y);
+    if(sp>1) arrow(p.x,p.y,p.x+v.x*0.35,p.y+v.y*0.35,'#e8c87a',3,10);
+    label(p.x,p.y-24,'v',sp>1?'#e8c87a':'#9fb0c8',13);
+    const set=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+    set('i_sp',sp.toFixed(0)); set('i_vx',v.x.toFixed(0)); set('i_vy',(-v.y).toFixed(0));
+  }
+  return {init,update,draw};
+})();
+
+/* ============================================================
+   LAW II  — F = dp/dt
+   ============================================================ */
+const LawII=(function(){
+  let p,v,mass,Fmag,Fang,forceOn,hist;
+  function init(){
+    p={x:W*0.5,y:H*0.55}; v={x:0,y:0}; mass=2; Fmag=180; Fang=0; forceOn=false; hist=[];
+    setStatement('Lex II &middot; The Law of Momentum',
+      'The net force on a body equals the time rate of change of its momentum, <span class="eq">F = dp/dt</span>, which for constant mass reduces to <span class="eq">F = m a</span>.');
+    corner.textContent='momentum p = m v';
+    dock.innerHTML=`<h3>Force and momentum</h3>
+      <div class="hint">Hold the force on and the momentum grows in a straight line. The slope of that line is the force.</div>
+      ${slider('ii_m','mass m',0.5,6,2,0.1,' kg')}
+      ${slider('ii_F','force |F|',0,360,180,5,' N')}
+      ${slider('ii_a','direction',0,360,0,1,'&deg;')}
+      <div class="btnrow">
+        <button class="btn" id="ii_hold">Hold force</button>
+        <button class="btn alt" id="ii_reset">Reset</button>
+      </div>`;
+    readout.innerHTML=`<h3>Live quantities</h3>
+      <div class="meter"><span>acceleration a = F/m</span><span class="v cyan" id="ii_acc">0</span></div>
+      <div class="meter"><span>speed |v|</span><span class="v" id="ii_sp">0</span></div>
+      <div class="meter"><span>momentum |p|</span><span class="v gold" id="ii_p">0</span></div>
+      <div class="meter"><span>dp/dt</span><span class="v rose" id="ii_dpdt">0</span></div>
+      <div style="margin-top:10px;font-size:11px;color:var(--dim)">|p| over time</div>
+      <canvas id="ii_chart" width="206" height="56" style="margin-top:4px;width:206px;height:56px"></canvas>`;
+    bind('ii_m',x=>mass=x,' kg');
+    bind('ii_F',x=>Fmag=x,' N');
+    bind('ii_a',x=>Fang=x*Math.PI/180,'&deg;');
+    const hb=document.getElementById('ii_hold');
+    const setHold=(on)=>{forceOn=on;hb.textContent=on?'Release':'Hold force';hb.style.background=on?'var(--gold)':'';hb.style.color=on?'var(--void)':'';};
+    hb.onmousedown=()=>setHold(true);
+    window.addEventListener('mouseup',()=>{if(current===LawII)setHold(false);});
+    hb.onclick=()=>{}; // hold handled by mousedown/up
+    // also allow tap-toggle for touch
+    hb.addEventListener('touchstart',e=>{e.preventDefault();setHold(!forceOn);});
+    document.getElementById('ii_reset').onclick=()=>{p={x:W*0.5,y:H*0.55};v={x:0,y:0};hist=[];};
+  }
+  function curF(){return forceOn?{x:Math.cos(Fang)*Fmag,y:Math.sin(Fang)*Fmag}:{x:0,y:0};}
+  function update(dt){
+    const F=curF();
+    v.x+=F.x/mass*dt; v.y+=F.y/mass*dt;
+    p.x+=v.x*dt; p.y+=v.y*dt;
+    // gentle bounds (frictionless walls)
+    if(p.x<30){p.x=30;v.x=Math.abs(v.x)*0.6;} if(p.x>W-30){p.x=W-30;v.x=-Math.abs(v.x)*0.6;}
+    if(p.y<70){p.y=70;v.y=Math.abs(v.y)*0.6;} if(p.y>H-30){p.y=H-30;v.y=-Math.abs(v.y)*0.6;}
+    const pmag=mass*Math.hypot(v.x,v.y);
+    hist.push(pmag); if(hist.length>206)hist.shift();
+  }
+  function draw(){
+    const F=curF(), a={x:F.x/mass,y:F.y/mass};
+    glowOrb(p.x,p.y,11+mass*1.6,'#6fd6e0','#d6fbff');
+    arrow(p.x,p.y,p.x+v.x*0.3,p.y+v.y*0.3,'#f3ecdd',2.4,9); label(p.x+v.x*0.3,p.y+v.y*0.3-8,'v','#f3ecdd',12);
+    if(forceOn){
+      arrow(p.x,p.y,p.x+F.x*0.32,p.y+F.y*0.32,'#e8c87a',3.4,11); label(p.x+F.x*0.32+10,p.y+F.y*0.32,'F','#e8c87a',13);
+      arrow(p.x,p.y,p.x+a.x*0.55,p.y+a.y*0.55,'#e6917b',2,8);
+    }
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    set('ii_acc',(Math.hypot(F.x,F.y)/mass).toFixed(0));
+    set('ii_sp',Math.hypot(v.x,v.y).toFixed(0));
+    set('ii_p',(mass*Math.hypot(v.x,v.y)).toFixed(0));
+    set('ii_dpdt',Math.hypot(F.x,F.y).toFixed(0));
+    // chart
+    const cc=document.getElementById('ii_chart'); if(cc){const c2=cc.getContext('2d');c2.clearRect(0,0,206,56);
+      const mx=Math.max(60,...hist);
+      c2.strokeStyle='rgba(184,141,42,0.9)';c2.lineWidth=2;c2.beginPath();
+      for(let i=0;i<hist.length;i++){const x=i,y=56-(hist[i]/mx)*52-2;if(i===0)c2.moveTo(x,y);else c2.lineTo(x,y);}
+      c2.stroke();
+    }
+  }
+  return {init,update,draw};
+})();
+
+/* ============================================================
+   LAW III — Reciprocity (two bodies, spring, COM fixed)
+   ============================================================ */
+const LawIII=(function(){
+  let A,B,k,L0,mA,mB,comX;
+  function init(){
+    mA=2; mB=3.2; k=14; L0=W*0.30;
+    const cx=W*0.5, cy=H*0.55;
+    comX=cx;
+    A={x:cx-L0*0.65,y:cy,v:0,m:mA};
+    B={x:cx+L0*0.85,y:cy,v:0,m:mB};
+    // place so centre of mass sits at comX, give equal/opposite kick
+    setStatement('Lex III &middot; The Law of Reciprocity',
+      'For every action there is an equal and opposite reaction. The mutual forces two bodies exert upon each other are equal in magnitude and opposite in direction.');
+    corner.textContent='total momentum is conserved';
+    dock.innerHTML=`<h3>Action and reaction</h3>
+      <div class="hint">A spring couples the bodies. The forces stay equal and opposite, so the centre of mass never moves.</div>
+      ${slider('iii_ma','mass A',1,6,2,0.1,' kg')}
+      ${slider('iii_mb','mass B',1,6,3.2,0.1,' kg')}
+      ${slider('iii_k','coupling k',4,30,14,1,'')}
+      <div class="btnrow">
+        <button class="btn" id="iii_kick">Disturb</button>
+        <button class="btn alt" id="iii_reset">Reset</button>
+      </div>`;
+    readout.innerHTML=`<h3>Conservation ledger</h3>
+      <div class="meter"><span>force on A</span><span class="v rose" id="iii_fa">0</span></div>
+      <div class="meter"><span>force on B</span><span class="v gold" id="iii_fb">0</span></div>
+      <div class="meter"><span>p<sub>A</sub> (body A)</span><span class="v rose" id="iii_pa">0</span></div>
+      <div class="meter"><span>p<sub>B</sub> (body B)</span><span class="v gold" id="iii_pb">0</span></div>
+      <div class="meter"><span>p<sub>total</sub></span><span class="v green" id="iii_pt">0</span></div>`;
+    bind('iii_ma',x=>{mA=x;A.m=x;});
+    bind('iii_mb',x=>{mB=x;B.m=x;});
+    bind('iii_k',x=>k=x);
+    document.getElementById('iii_kick').onclick=()=>{A.v-=70/A.m;B.v+=70/B.m; rebalance();};
+    document.getElementById('iii_reset').onclick=()=>init();
+  }
+  function rebalance(){
+    // keep total momentum zero by construction so COM stays put (clean demo)
+    const ptot=A.m*A.v+B.m*B.v;
+    // distribute correction to hold COM frame
+    A.v-=ptot/(A.m+B.m); B.v-=ptot/(A.m+B.m);
+  }
+  function force(){
+    const ext=(B.x-A.x)-L0;
+    return k*ext; // force magnitude on A toward B if positive
+  }
+  function update(dt){
+    const f=force();
+    const aA=f/A.m, aB=-f/B.m;
+    A.v+=aA*dt; B.v+=aB*dt;
+    A.x+=A.v*dt; B.x+=B.v*dt;
+    // light damping kept at zero to preserve conservation; tiny clamp on runaway
+  }
+  function draw(){
+    const cy=H*0.55, f=force();
+    // spring
+    const segs=22, dx=(B.x-A.x)/segs;
+    ctx.save();ctx.strokeStyle='rgba(159,176,200,0.5)';ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<=segs;i++){const x=A.x+dx*i;const y=cy+(i>1&&i<segs-1?Math.sin(i*1.4)*9:0);if(i===0)ctx.moveTo(x,cy);else ctx.lineTo(x,y);}
+    ctx.lineTo(B.x,cy);ctx.stroke();ctx.restore();
+    // COM marker
+    const com=(A.m*A.x+B.m*B.x)/(A.m+B.m);
+    ctx.save();ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(143,214,168,0.6)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(com,cy-90);ctx.lineTo(com,cy+90);ctx.stroke();ctx.restore();
+    label(com,cy-100,'centre of mass','#8fd6a8',11);
+    // bodies sized by mass
+    glowOrb(A.x,cy,9+A.m*2.2,'#e6917b','#ffd9cc');
+    glowOrb(B.x,cy,9+B.m*2.2,'#e8c87a','#fff0c8');
+    label(A.x,cy-A.m*2.2-16,'A','#e6917b',13); label(B.x,cy-B.m*2.2-16,'B','#e8c87a',13);
+    // force arrows equal & opposite
+    const sc=3.2;
+    arrow(A.x,cy,A.x+f*sc,cy,'#e6917b',3,10);
+    arrow(B.x,cy,B.x-f*sc,cy,'#e8c87a',3,10);
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    set('iii_fa',(f).toFixed(1)); set('iii_fb',(-f).toFixed(1));
+    set('iii_pa',(A.m*A.v).toFixed(1)); set('iii_pb',(B.m*B.v).toFixed(1));
+    set('iii_pt',(A.m*A.v+B.m*B.v).toFixed(2));
+  }
+  return {init,update,draw};
+})();
+
+/* ============================================================
+   LAW IV — The Conveying Field (retarded interaction + ledger)
+   ============================================================ */
+const LawIV=(function(){
+  let S,R,cDemo,mode,t,history,fronts,P,ledger,radiate,radAmp,radFreq,energy,baseY,Sx0,Rx0;
+  const NLINES=40;
+  function init(){
+    cDemo=180; mode='idle'; t=0; history=[]; fronts=[]; P=120;
+    radiate=false; radAmp=26; radFreq=1.1; energy=0;
+    baseY=H*0.55; Sx0=W*0.30; Rx0=W*0.72;
+    S={x:Sx0,y:baseY,v:0}; R={x:Rx0,y:baseY,v:0};
+    ledger={A:0,F:0,B:0};
+    pushHistory(0);
+    setStatement('Lex IV &middot; The Law of the Conveying Field',
+      'Every force is carried by a field with its own inertia. No influence is instantaneous. It propagates at a finite speed, and in transit the field itself carries momentum, so that <span class="eq">p<sub>total</sub> = p<sub>A</sub> + p<sub>field</sub> + p<sub>B</sub></span> stays constant.');
+    corner.innerHTML='dial down the speed of light to watch the delay';
+    dock.innerHTML=`<h3>The field as third party</h3>
+      <div class="hint">Transmit, and the source recoils at once. The receiver does not move until the front arrives. The field holds the momentum in between.</div>
+      ${slider('iv_c',' speed of light c',40,420,180,5,'')}
+      ${slider('iv_P',' impulse |p|',40,220,120,5,'')}
+      <div class="btnrow">
+        <button class="btn" id="iv_fire">Transmit one pulse</button>
+      </div>
+      <div class="toggle" id="iv_rad"><div class="sw"></div><div>Continuous radiation (shake the source)</div></div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn alt" id="iv_reset">Reset</button>
+      </div>`;
+    readout.innerHTML=`<h3>Momentum ledger</h3>
+      <div class="ledger">
+        ${lrow('Body A (source)','iv_la','bodyA')}
+        ${lrow('Field (in flight)','iv_lf','field')}
+        ${lrow('Body B (receiver)','iv_lb','bodyB')}
+        <div class="lrow total">${lrowInner('TOTAL','iv_lt','totalf')}</div>
+      </div>
+      <div class="meter" style="margin-top:10px"><span>front radius = c &middot; t</span><span class="v cyan" id="iv_front">0</span></div>
+      <div class="meter"><span>energy radiated</span><span class="v gold" id="iv_e">0</span></div>`;
+    bind('iv_c',x=>cDemo=x);
+    bind('iv_P',x=>P=x);
+    document.getElementById('iv_fire').onclick=fire;
+    const rb=document.getElementById('iv_rad');
+    rb.onclick=()=>{radiate=!radiate;rb.classList.toggle('on',radiate);if(radiate){mode='radiate';}else{mode='idle';resetMotion();}};
+    document.getElementById('iv_reset').onclick=()=>{const r=document.getElementById('iv_rad');r.classList.remove('on');init();};
+  }
+  function lrowInner(name,id,cls){
+    return `<div class="top"><span>${name}</span><span class="lv" id="${id}t">0</span></div>
+      <div class="track"><div class="mid"></div><div class="fill ${cls}" id="${id}"></div></div>`;
+  }
+  function lrow(name,id,cls){return `<div class="lrow">${lrowInner(name,id,cls)}</div>`;}
+  function resetMotion(){S.x=Sx0;S.v=0;R.x=Rx0;R.v=0;ledger={A:0,F:0,B:0};fronts=[];history=[];pushHistory(t);}
+  function pushHistory(tt){history.push({t:tt,x:S.x,y:S.y});if(history.length>1400)history.shift();}
+  function srcAt(tt){
+    // interpolate source position at retarded time tt
+    if(history.length===0)return {x:Sx0,y:baseY};
+    if(tt<=history[0].t)return {x:history[0].x,y:history[0].y};
+    if(tt>=history[history.length-1].t)return {x:S.x,y:S.y};
+    // binary-ish search
+    let lo=0,hi=history.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1;if(history[mid].t<tt)lo=mid;else hi=mid;}
+    const a=history[lo],b=history[hi],f=(tt-a.t)/(b.t-a.t||1);
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+  }
+  function fire(){
+    if(mode==='radiate')return;
+    // source recoils immediately; field carries +P; receiver waits
+    S.v-=P/3;                 // visible recoil (mass 3)
+    ledger.A-=P; ledger.F+=P; // field now holds the momentum in flight
+    fronts.push({born:t,delivered:false,p:P});
+    mode='transmit';
+  }
+  function update(dt){
+    t+=dt;
+    if(mode==='radiate'){
+      S.y=baseY+Math.sin(t*radFreq*2*Math.PI)*radAmp;
+      S.x=Sx0;
+      energy+=dt*radAmp*radFreq*0.4;
+    } else {
+      S.y=baseY;
+      S.x+=S.v*dt;
+      R.x+=R.v*dt;
+    }
+    pushHistory(t);
+    // resolve fronts reaching the receiver
+    for(const fr of fronts){
+      if(fr.delivered)continue;
+      const rad=cDemo*(t-fr.born);
+      const dist=Math.abs(R.x-S.x); // distance source->receiver at fire time approx; use Rx0-Sx0
+      const d=Rx0-Sx0;
+      if(rad>=d){
+        fr.delivered=true;
+        // transfer field momentum to receiver
+        R.v+=fr.p/3;
+        ledger.F-=fr.p; ledger.B+=fr.p;
+        energy+=fr.p*0.4;
+      }
+    }
+    // when all delivered and motion settled, idle
+    if(mode==='transmit' && fronts.every(f=>f.delivered)) {/* keep showing */}
+  }
+  function draw(){
+    drawFieldLines();
+    drawFronts();
+    // bodies
+    glowOrb(S.x,S.y,15,'#e6917b','#ffd9cc'); label(S.x,S.y-26,'A  source','#e6917b',12);
+    glowOrb(R.x,R.y,15,'#e8c87a','#fff0c8'); label(R.x,R.y-26,'B  receiver','#e8c87a',12);
+    // velocity arrows
+    if(Math.abs(S.v)>2) arrow(S.x,S.y,S.x+S.v*0.5,S.y,'#e6917b',2.6,9);
+    if(Math.abs(R.v)>2) arrow(R.x,R.y,R.x+R.v*0.5,R.y,'#e8c87a',2.6,9);
+    updateLedger();
+  }
+  function drawFieldLines(){
+    ctx.save();
+    const maxR=Math.hypot(W,H);
+    for(let i=0;i<NLINES;i++){
+      const phi=i/NLINES*Math.PI*2;
+      const ca=Math.cos(phi), sa=Math.sin(phi);
+      ctx.beginPath();
+      let first=true;
+      // walk emission time from oldest visible to now
+      const steps=58;
+      for(let s=0;s<=steps;s++){
+        const age=(s/steps)*(maxR/cDemo);     // age = travel time
+        const tau=t-age;
+        const sp=srcAt(tau);
+        const rr=cDemo*age;
+        const x=sp.x+ca*rr, y=sp.y+sa*rr;
+        if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+      }
+      const glow = (mode==='idle')?0.10:0.20;
+      ctx.strokeStyle=`rgba(111,214,224,${glow})`;
+      ctx.lineWidth=1.1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawFronts(){
+    ctx.save();
+    for(const fr of fronts){
+      const rad=cDemo*(t-fr.born);
+      if(rad<2||rad>Math.hypot(W,H))continue;
+      const sp=srcAt(fr.born);
+      const alpha=Math.max(0,0.55-(rad/Math.hypot(W,H))*0.55);
+      ctx.beginPath();ctx.arc(sp.x,sp.y,rad,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(232,200,122,${alpha})`;ctx.lineWidth=2.4;
+      ctx.shadowColor='rgba(232,200,122,0.7)';ctx.shadowBlur=16;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function updateLedger(){
+    const norm=240; // scale for bar width (px on each side ~ panel width/2 - 8)
+    const half=104;
+    const setBar=(id,val)=>{
+      const f=document.getElementById(id);const lab=document.getElementById(id+'t');
+      if(!f)return;
+      const w=Math.min(half,Math.abs(val)/norm*half);
+      f.style.width=w+'px';
+      f.style.transform = val<0 ? `translateX(${-w}px)` : 'translateX(0)';
+      if(lab)lab.textContent=(val>=0?'+':'')+val.toFixed(0);
+    };
+    setBar('iv_la',ledger.A);
+    setBar('iv_lf',ledger.F);
+    setBar('iv_lb',ledger.B);
+    const total=ledger.A+ledger.F+ledger.B;
+    setBar('iv_lt',total);
+    const front=fronts.length?Math.max(...fronts.map(f=>cDemo*(t-f.born))):0;
+    const e1=document.getElementById('iv_front');if(e1)e1.textContent=front.toFixed(0);
+    const e2=document.getElementById('iv_e');if(e2)e2.textContent=energy.toFixed(0);
+  }
+  return {init,update,draw};
+})();
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+const scenes=[
+  {num:'I',lbl:'Inertia',obj:LawI},
+  {num:'II',lbl:'Momentum',obj:LawII},
+  {num:'III',lbl:'Reciprocity',obj:LawIII},
+  {num:'IV',lbl:'The Field',obj:LawIV},
+];
+const nav=document.getElementById('nav');
+scenes.forEach((sc,idx)=>{
+  const b=document.createElement('button');
+  b.innerHTML=`<span class="num">${sc.num}</span><span class="lbl">${sc.lbl}</span>`;
+  b.onclick=()=>go(idx);
+  sc._btn=b; nav.appendChild(b);
+});
+function go(idx){
+  scenes.forEach((s,i)=>s._btn.classList.toggle('active',i===idx));
+  current=scenes[idx].obj;
+  current.init();
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+const intro=document.getElementById('intro');
+document.getElementById('enterBtn').onclick=()=>{
+  intro.classList.add('hide');
+  setTimeout(()=>intro.style.display='none',900);
+};
+function boot(){
+  resize();
+  go(0);
+  requestAnimationFrame(t=>{prevTime=t;requestAnimationFrame(frame);});
+}
+// fonts may shift layout; resize after load
+window.addEventListener('load',()=>{setTimeout(resize,60);});
+boot();
+
+})();
+</script>
+</body>
+</html>
